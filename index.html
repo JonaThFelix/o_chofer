@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Chofer</title>
 <meta name="claude:search" content="Chofer é um jogo de corrida 3D no navegador. Tem uma estrada sem fim e um modo corrida de cinco fases, com quatro cenários, dia e noite. Funciona no teclado e no celular.">
 <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;600&display=swap" rel="stylesheet">
@@ -28,13 +28,38 @@ button.on{background:var(--sol);color:var(--bg)}
 #pads button{width:78px;height:78px;border-radius:50%}
 #pads #bA{height:120px;border-radius:40px}
 [hidden]{display:none!important}
+#girar{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:22px;padding:30px}
+#girar i{width:60px;height:105px;border:4px solid var(--sol);border-radius:12px;margin-bottom:24px;animation:gira 2s infinite}
+@keyframes gira{40%,100%{transform:rotate(-90deg)}}
+html,body{position:fixed;width:100%;-webkit-touch-callout:none;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+#menu{touch-action:pan-y;overscroll-behavior:contain}
+#menu button{touch-action:manipulation}
+#menu h1{font-size:clamp(40px,min(12vw,15vh),104px)}
+.mob{--u:min(1vmin,5px);--l:env(safe-area-inset-left,0px);--d:env(safe-area-inset-right,0px);--b:env(safe-area-inset-bottom,0px)}
+.mob button,.mob #roda{touch-action:none;-webkit-tap-highlight-color:transparent}
+.mob #menu button{touch-action:manipulation}
+.mob #roda{left:calc(var(--l) + var(--u)*4);bottom:calc(var(--b) + var(--u)*4);width:calc(var(--u)*42);height:calc(var(--u)*42);border-width:calc(var(--u)*4);z-index:5}
+.mob #pads{display:contents}
+.mob #pads button{position:fixed;z-index:5;padding:0;border-radius:50%;width:calc(var(--u)*15);height:calc(var(--u)*15);font-size:calc(var(--u)*3.2);right:calc(var(--d) + var(--x)*var(--u));bottom:calc(var(--b) + var(--y)*var(--u));border:2px solid #fff8;background:#0008}
+.mob #pads button:active{background:var(--sol);color:var(--bg)}
+.mob #bA{--x:3;--y:5}.mob #pads #bA{width:calc(var(--u)*25);height:calc(var(--u)*25);font-size:calc(var(--u)*4)}
+.mob #bB{--x:31;--y:4}.mob #pads #bB{width:calc(var(--u)*20);height:calc(var(--u)*20)}
+.mob #bS{--x:5;--y:33}.mob #bE{--x:25;--y:28}.mob #bQ{--x:42;--y:28}
+.mob #gau{width:calc(var(--u)*52);bottom:var(--b);top:auto;opacity:.9}
+.mob #hud{left:calc(var(--l) + 10px);top:6px;font-size:calc(var(--u)*3.4)}
+.mob #map{left:calc(var(--l) + 10px);top:calc(var(--u)*13);width:calc(var(--u)*26);height:calc(var(--u)*26)}
+.mob #top{right:calc(var(--d) + 8px);top:6px;gap:4px}
+.mob #top button{font-size:calc(var(--u)*3.2);padding:calc(var(--u)*2) calc(var(--u)*2.6)}
+.mob #msg{font-size:calc(var(--u)*6);top:22%}
+.mob #cab .vol{display:none}
 </style></head><body>
 <div id="hud" hidden><div id="info"></div></div>
 <div id="cab" hidden><div class="vol" id="v2"></div></div>
 <canvas id="map" width="150" height="150" hidden></canvas><canvas id="gau" width="420" height="200" hidden></canvas><div id="msg"></div>
 <div id="top" hidden><button id="bF">Faróis</button><button id="bN">Noite</button><button id="bV">Visão</button><button id="bM">Música</button><button id="bX">Menu</button></div>
 <div id="roda" class="vol" hidden></div>
-<div id="pads" hidden><button id="bQ">Marcha −</button><button id="bE">Marcha +</button><button id="bS">Nitro</button><span></span><button id="bB">Freio</button><button id="bA">Acelerar</button></div>
+<div id="pads" hidden><button id="bQ">Marcha −</button><button id="bE">Marcha +</button><button id="bS">Nitro</button><button id="bB">Freio</button><button id="bA">Acelerar</button></div>
+<div id="girar" hidden><i></i><b>Gire o celular</b><span>O jogo só roda com a tela na horizontal.</span></div>
 <div id="menu"><h1>Chofer</h1><p>Uma estrada, um carro e nenhuma pressa.</p><div id="ops"></div>
 <button class="on" id="go">Ligar o motor</button>
 <p>PC: setas ou WASD dirigem, espaço solta o nitro, V muda a visão, E sobe e Q desce marcha, S parado dá ré, F faróis, N dia/noite, M música, Esc menu.</p><p><b>Criado por Jonathan Felix</b></p></div>
@@ -44,9 +69,11 @@ const $=i=>document.getElementById(i),T=THREE,cfg={modo:0,carro:0,cen:0,noite:0,
 [['modo','Modo',['Solitário','Corrida']],['carro','Veículo',['Sandero branco','Gol G6 cinza','Toyota Supra','Honda Civic','Scania 113H']],['cen','Cenário',['Estrada arborizada','Tempestade','Deserto','Pista de corrida']],['noite','Horário',['Dia','Noite']],['cambio','Câmbio',['Manual','Automático']],['disp','Controles',['PC','Mobile']]].forEach(([k,n,l])=>{
 const d=document.createElement('div');d.className='r';l.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.className=cfg[k]==i?'on':'';b.onclick=()=>{cfg[k]=i;[...d.children].forEach((c,j)=>c.className=i==j?'on':'');if(state=='menu')setup()};d.append(b)});$('ops').append(n,d)});
 
-const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,1.6));document.body.prepend(R.domElement);
+const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,matchMedia('(pointer:coarse)').matches?1.25:1.6));document.body.prepend(R.domElement);
 const S=new T.Scene,C=new T.PerspectiveCamera(65,1,.3,900);
-function size(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}onresize=size;size();
+function size(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}onresize=size;size();addEventListener('orientationchange',()=>setTimeout(size,300));
+for(const ev of['gesturestart','gesturechange','dblclick','contextmenu'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||!e.target.closest('#menu'))e.preventDefault()},{passive:false});
 const hemi=new T.HemisphereLight(0xffffff,0x556644,.8),sun=new T.DirectionalLight(0xfff0d0,.7);sun.position.set(60,90,30);S.add(hemi,sun);
 const spot=new T.SpotLight(0xfff3cc,0,110,.55,.5,1);S.add(spot,spot.target);
 const M=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:.15},o));
@@ -131,12 +158,13 @@ const K={};let wheelIn=0;
 const acts={e:()=>{if(!cfg.cambio)me.gear=Math.min(cfg.carro==2||cfg.carro==3?6:5,me.gear+1)},q:()=>{if(!cfg.cambio)me.gear=Math.max(1,me.gear-1)},f:()=>farol=!farol,n:()=>{night^=1;env()},v:()=>view^=1,m:()=>music=!music,escape:menu,' ':()=>{if(me.nitro>0){me.nitro--;me.boost=2.5}}};
 onkeydown=e=>{const k=e.key.toLowerCase();if(k==' '||k.startsWith('arrow'))e.preventDefault();K[k]=1;if(!e.repeat&&state!='menu'&&acts[k])acts[k]()};onkeyup=e=>K[e.key.toLowerCase()]=0;onblur=()=>{for(const k in K)K[k]=0};
 for(const[id,k]of[['bF','f'],['bN','n'],['bV','v'],['bM','m'],['bX','escape'],['bS',' '],['bE','e'],['bQ','q']])$(id).onpointerdown=()=>acts[k]();
-for(const[id,k]of[['bA','w'],['bB','s']]){const b=$(id);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);K[k]=1};b.onpointerup=b.onpointercancel=()=>K[k]=0}
-const roda=$('roda');let x0=null;roda.onpointerdown=e=>{roda.setPointerCapture(e.pointerId);x0=e.clientX};roda.onpointermove=e=>{if(x0!==null)wheelIn=Math.max(-1,Math.min(1,(e.clientX-x0)/70))};roda.onpointerup=roda.onpointercancel=()=>{x0=null;wheelIn=0};
+for(const[id,k]of[['bA','w'],['bB','s']]){const b=$(id);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);K[k]=1};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>K[k]=0}
+const roda=$('roda');let x0=null;roda.onpointerdown=e=>{roda.setPointerCapture(e.pointerId);x0=e.clientX};roda.onpointermove=e=>{if(x0!==null)wheelIn=Math.max(-1,Math.min(1,(e.clientX-x0)/(roda.clientWidth*.4)))};roda.onpointerup=roda.onpointercancel=roda.onlostpointercapture=()=>{x0=null;wheelIn=0};
 let count=0,done=null,rec=0;try{rec=+localStorage.chofer||0}catch(e){}
+function tela(){if(!cfg.disp)return;const e=document.documentElement,trava=()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{});try{const f=e.requestFullscreen||e.webkitRequestFullscreen;const p=f&&f.call(e);p&&p.then?p.then(trava).catch(()=>{}):trava()}catch(x){}}
 function start(){state='play';setup();view=0;done=null;count=cfg.modo?3.5:0;$('menu').hidden=true;$('hud').hidden=$('top').hidden=$('map').hidden=$('gau').hidden=false;$('roda').hidden=$('pads').hidden=!cfg.disp;$('bE').hidden=$('bQ').hidden=!!cfg.cambio;$('bS').style.visibility=cfg.modo?'':'hidden'}
 function menu(){state='menu';fase=0;$('menu').hidden=false;['hud','top','roda','pads','cab','map','gau'].forEach(i=>$(i).hidden=true);$('msg').textContent='';setup();if(ac)ac.suspend()}
-$('go').onclick=()=>{audio();fase=0;start()};
+$('go').onclick=()=>{tela();audio();fase=0;start()};
 
 let last=0,T0=0,rpmS=0,ghost=0,aviso=0;
 const gc=$('gau').getContext('2d'),mc=$('map').getContext('2d');
@@ -151,6 +179,9 @@ function mapa(){const g=mc,a=path(me.s),ux=Math.sin(a.h),uz=Math.cos(a.h);g.clea
 const pt=(s,x=0)=>{const q=path(s),wx=q.x-Math.cos(q.h)*x,wz=q.z+Math.sin(q.h)*x;if(L)return[75+wx*.175,75-wz*.175];const dx=wx-a.x,dz=wz-a.z;return[75+(dz*ux-dx*uz)*.3,110-(dx*ux+dz*uz)*.3]},dot=(p,c,r)=>{g.fillStyle=c;g.beginPath();g.arc(p[0],p[1],r,0,7);g.fill()};
 g.strokeStyle='#eee';g.lineWidth=4;g.beginPath();for(let s=L?0:me.s-120,fim=L||me.s+420;s<=fim;s+=10)g.lineTo(...pt(s));g.stroke();rivals.forEach(o=>dot(pt(o.s,o.x),'#e5484d',4));dot(pt(me.s,me.x),'#f2c14e',5)}
 function loop(t){requestAnimationFrame(loop);const dt=Math.min((t-last)/1000||0,.05);last=t;T0+=dt;
+document.body.classList.toggle('mob',!!cfg.disp);
+const deitar=state=='play'&&!!cfg.disp&&innerHeight>innerWidth;$('girar').hidden=!deitar;
+if(deitar){for(const k in K)K[k]=0;wheelIn=0;if(ac){eg.gain.value=0;rg2.gain.value=0}return}
 const truck=cfg.carro==4,kmh=[200,220,350,300,160][cfg.carro],vmax=kmh/3.6,ng=cfg.carro==2||cfg.carro==3?6:5,maxR=truck?2500:8000;
 if(state=='play'){count-=dt;const go=count<=0&&!done,up=go&&(K.w||K.arrowup),dn=K.s||K.arrowdown;
 const inp=((K.d||K.arrowright)?1:0)-((K.a||K.arrowleft)?1:0)+wheelIn;me.steer+=(Math.max(-1,Math.min(1,inp))-me.steer)*Math.min(1,dt*(truck?3:6));
