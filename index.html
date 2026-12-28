@@ -52,13 +52,17 @@ html,body{position:fixed;width:100%;-webkit-touch-callout:none;-webkit-text-size
 .mob #top button{font-size:calc(var(--u)*3.2);padding:calc(var(--u)*2) calc(var(--u)*2.6)}
 .mob #msg{font-size:calc(var(--u)*6);top:22%}
 .mob #cab .vol{display:none}
+.mob #roda{display:none!important}
+.mob #pads #bL,.mob #pads #bR{right:auto;left:calc(var(--l) + var(--x)*var(--u));bottom:calc(var(--b) + var(--u)*7);width:calc(var(--u)*21);height:calc(var(--u)*21);font-size:calc(var(--u)*7);background:#0002;border:1px solid #fff5;color:#fffa}
+.mob #bL{--x:4}.mob #bR{--x:29}
+.mob #pads #bL:active,.mob #pads #bR:active{background:#fff4;color:#fff}
 </style></head><body>
 <div id="hud" hidden><div id="info"></div></div>
 <div id="cab" hidden><div class="vol" id="v2"></div></div>
 <canvas id="map" width="150" height="150" hidden></canvas><canvas id="gau" width="420" height="200" hidden></canvas><div id="msg"></div>
 <div id="top" hidden><button id="bF">Faróis</button><button id="bN">Noite</button><button id="bV">Visão</button><button id="bM">Música</button><button id="bX">Menu</button></div>
 <div id="roda" class="vol" hidden></div>
-<div id="pads" hidden><button id="bQ">Marcha −</button><button id="bE">Marcha +</button><button id="bS">Nitro</button><button id="bB">Freio</button><button id="bA">Acelerar</button></div>
+<div id="pads" hidden><button id="bL" aria-label="Virar à esquerda">◀</button><button id="bR" aria-label="Virar à direita">▶</button><button id="bQ">Marcha −</button><button id="bE">Marcha +</button><button id="bS">Nitro</button><button id="bB">Freio</button><button id="bA">Acelerar</button></div>
 <div id="girar" hidden><i></i><b>Gire o celular</b><span>O jogo só roda com a tela na horizontal.</span></div>
 <div id="menu"><h1>Chofer</h1><p>Uma estrada, um carro e nenhuma pressa.</p><div id="ops"></div>
 <button class="on" id="go">Ligar o motor</button>
@@ -158,7 +162,7 @@ const K={};let wheelIn=0;
 const acts={e:()=>{if(!cfg.cambio)me.gear=Math.min(cfg.carro==2||cfg.carro==3?6:5,me.gear+1)},q:()=>{if(!cfg.cambio)me.gear=Math.max(1,me.gear-1)},f:()=>farol=!farol,n:()=>{night^=1;env()},v:()=>view^=1,m:()=>music=!music,escape:menu,' ':()=>{if(me.nitro>0){me.nitro--;me.boost=2.5}}};
 onkeydown=e=>{const k=e.key.toLowerCase();if(k==' '||k.startsWith('arrow'))e.preventDefault();K[k]=1;if(!e.repeat&&state!='menu'&&acts[k])acts[k]()};onkeyup=e=>K[e.key.toLowerCase()]=0;onblur=()=>{for(const k in K)K[k]=0};
 for(const[id,k]of[['bF','f'],['bN','n'],['bV','v'],['bM','m'],['bX','escape'],['bS',' '],['bE','e'],['bQ','q']])$(id).onpointerdown=()=>acts[k]();
-for(const[id,k]of[['bA','w'],['bB','s']]){const b=$(id);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);K[k]=1};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>K[k]=0}
+for(const[id,k]of[['bA','w'],['bB','s'],['bL','a'],['bR','d']]){const b=$(id);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);K[k]=1};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>K[k]=0}
 const roda=$('roda');let x0=null;roda.onpointerdown=e=>{roda.setPointerCapture(e.pointerId);x0=e.clientX};roda.onpointermove=e=>{if(x0!==null)wheelIn=Math.max(-1,Math.min(1,(e.clientX-x0)/(roda.clientWidth*.4)))};roda.onpointerup=roda.onpointercancel=roda.onlostpointercapture=()=>{x0=null;wheelIn=0};
 let count=0,done=null,rec=0;try{rec=+localStorage.chofer||0}catch(e){}
 function tela(){if(!cfg.disp)return;const e=document.documentElement,trava=()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{});try{const f=e.requestFullscreen||e.webkitRequestFullscreen;const p=f&&f.call(e);p&&p.then?p.then(trava).catch(()=>{}):trava()}catch(x){}}
